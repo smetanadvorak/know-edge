@@ -13,6 +13,7 @@
     Owner: need a hint that this is the github username, in gray in the text input.
     Repository: that this is what is in the repository url (if im correct on that point).
     Branch: just put main as default.
+    also, the repo, owner and branch fields should not suggest capitalizing the first letter
 -->
 <script lang="ts">
   import type { WebConfig } from './config';
@@ -52,9 +53,9 @@
 
 <form class="ke-settings" onsubmit={submit}>
   <h3>Vault repository</h3>
-  <label>Owner <input bind:value={draft.owner} placeholder="GitHub username (or org)" /></label>
-  <label>Repository <input bind:value={draft.repo} placeholder="repo name, as in github.com/owner/<repo>" /></label>
-  <label>Branch <input bind:value={draft.branch} placeholder="main" /></label>
+  <label>Owner <input bind:value={draft.owner} autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="GitHub username (or org)" /></label>
+  <label>Repository <input bind:value={draft.repo} autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="repo name, as in github.com/owner/<repo>" /></label>
+  <label>Branch <input bind:value={draft.branch} autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="main" /></label>
   <label>
     Token
     <input type="password" bind:value={token} autocomplete="off" placeholder={has_token ? 'stored (leave empty to keep)' : ''} />
