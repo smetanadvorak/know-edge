@@ -5,6 +5,7 @@
  * prompt:
  *   Can we establish rathern an interface for createion?
  *   1. let's go with b directly  2. yes. (pre-select from editor cursor)  3. yes.
+ *   I'd like a way to preview how the card would look in practice, from the editor
  */
 import { ItemView, Modal, Setting, TFile, type App, type WorkspaceLeaf } from 'obsidian';
 import { mount, unmount } from 'svelte';
@@ -12,7 +13,7 @@ import { get, writable } from 'svelte/store';
 import { parseDeck, walk, type Deck, type Draft, type DropWhere, type Item, type Ref } from '@know-edge/core';
 import DeckEditor from '@know-edge/ui/DeckEditor.svelte';
 import type KnowEdgePlugin from '../main';
-import { setIcon } from './ui_glue';
+import { obsidianRender, setIcon } from './ui_glue';
 
 export const EDITOR_VIEW = 'know-edge-editor';
 
@@ -66,6 +67,8 @@ export class DeckEditorView extends ItemView
         deck: this.deck,
         selected: this.selected,
         setIcon,
+        render: obsidianRender(this.app, this),
+        get table_prefill() { return plugin.settings.table_prefill; },
         actions: {
           addChild: (parent: Ref | null, draft: Draft) => plugin.edited(plugin.engine.addChildItem(this.file!.path, parent, draft)),
           addSibling: (ref: Ref, draft: Draft) => plugin.edited(plugin.engine.addSiblingItem(this.file!.path, ref, draft)),

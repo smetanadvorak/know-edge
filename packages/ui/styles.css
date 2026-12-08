@@ -86,5 +86,7 @@
 .ke-ed-type input[type="text"] { flex: 1; }
 .ke-ed-prefill { width: 6em; }
 .ke-ed-form-buttons { display: flex; gap: 0.5em; }
+.ke-ed-preview-toggle { margin-left: auto; }
+.ke-ed-preview { padding: 0 0.5em 0.5em; border-top: 1px dashed var(--background-modifier-border); }
 .ke-ed-placement { display: flex; align-items: center; gap: 0.3em; }
 .ke-ed-placement-text { color: var(--text-muted); font-size: 0.9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

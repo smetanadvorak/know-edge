@@ -323,6 +323,6 @@
       <button onclick={() => run(() => storage!.flushEdits())} disabled={!unsaved || busy}>Save now</button>
       <span class="ke-web-unsaved">{unsaved ? `${unsaved} unsaved edit(s)` : 'All edits saved'}</span>
     </div>
-    <DeckEditor deck={editor_deck} selected={editor_selected} {actions} {setIcon} emptyText="No decks yet. Create one with “New deck”." />
+    <DeckEditor deck={editor_deck} selected={editor_selected} {actions} {setIcon} {render} table_prefill={config.table_prefill} emptyText="No decks yet. Create one with “New deck”." />
   {/if}
 </main>

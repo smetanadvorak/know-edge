@@ -5,6 +5,7 @@
   rows can be dragged (desktop): drop on the top / bottom part of a row = before / after it, middle = as its last child.
   new card form: arrows (or shift+left / shift+right) move where the card lands, closer to the root or deeper.
   shift/cmd/ctrl+enter saves, escape cancels.
+  "Preview" in the form shows the card as in practice (CardView), live while typing; the toggle stays on across forms.
 
   prompt:
     Can we establish rathern an interface for createion?
@@ -18,12 +19,14 @@
     (cmd+arrows on mac, ctrl+arrows elsewhere) It seems that on mac it needs to be cmd+arrow, not ctrl+arrow
     (drag and drop of items in the deck editor, desktop only) Can the cards in editor mode be dragged to put them in a different place in list or change their parent attribution? ... ok, desktop only.
     (shift+arrows instead) actually, ctrl arrow was bad idea from my part, because I use them a lot for putting cursor at the end of words. Maybe shift plus arrow on both platforms would be better
+    I'd like a way to preview how the card would look in practice, from the editor
     I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
     Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
 -->
 <script lang="ts">
   import type { Readable } from 'svelte/store';
   import CardFields from './CardFields.svelte';
+  import CardView from './CardView.svelte';
   import { canMoveTo, draftOf, emptyDraft, findItem, itemLabel, refMatches, refOf, type Deck, type DropWhere, type Draft, type EditorActions, type Item, type Ref } from '@know-edge/core';
 
   type Editing =
@@ -31,12 +34,16 @@
     | { mode: 'child'; parent: Ref | null }
     | { mode: 'sibling'; ref: Ref };
 
-  let { deck, selected, actions, setIcon, emptyText = 'Open a markdown file.' }: {
+  let { deck, selected, actions, setIcon, render, table_prefill = 0, emptyText = 'Open a markdown file.' }: {
     deck: Readable<Deck | null>;
     selected: Readable<number | null>;
     actions: EditorActions;
     // puts a named (lucide) icon into an element
     setIcon: (el: HTMLElement, name: string) => void;
+    // renders markdown text into an element, for the card preview
+    render: (el: HTMLElement, text: string, source: string) => void;
+    // default prefill % of table items, for the card preview
+    table_prefill?: number;
     // shown when no deck is bound
     emptyText?: string;
   } = $props();
@@ -49,6 +56,7 @@
 
   let editing = $state<Editing | null>(null);
   let draft = $state<Draft>(emptyDraft());
+  let previewing = $state(false);
 
   // close the form when another file is bound
   let last_path = '';
@@ -252,7 +260,13 @@
     <div class="ke-ed-form-buttons">
       <button class="mod-cta" disabled={!draft.question.trim()} onclick={save}>Save</button>
       <button onclick={cancel}>Cancel</button>
+      <button class="ke-ed-preview-toggle" class:is-active={previewing} onclick={() => (previewing = !previewing)}>{previewing ? 'Hide preview' : 'Preview'}</button>
     </div>
+    {#if previewing && $deck}
+      <div class="ke-ed-preview">
+        <CardView {render} {draft} source={$deck.path} prefill={typeof draft.prefill === 'number' ? draft.prefill : table_prefill} />
+      </div>
+    {/if}
   </div>
 {/snippet}
 
