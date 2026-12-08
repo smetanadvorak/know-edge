@@ -77,6 +77,7 @@ button.clickable-icon:hover { color: var(--text-normal); background: var(--backg
 .ke-settings { display: flex; flex-direction: column; gap: 0.6em; max-width: 30em; margin: 1em auto; padding: 0 1em; }
 .ke-settings label { display: flex; flex-direction: column; gap: 0.2em; }
 .ke-settings small { color: var(--text-muted); }
+.ke-settings input::placeholder { color: var(--text-faint, #999); opacity: 1; }
 .ke-settings h3 { margin: 0.8em 0 0; }
 
 @media (max-width: 600px) {

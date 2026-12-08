@@ -9,6 +9,10 @@
     yes (encrypt the token with a passphrase + "forget token" button)
     I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
     Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
+    I'd like to adjust the settings page.
+    Owner: need a hint that this is the github username, in gray in the text input.
+    Repository: that this is what is in the repository url (if im correct on that point).
+    Branch: just put main as default.
 -->
 <script lang="ts">
   import type { WebConfig } from './config';
@@ -20,7 +24,7 @@
     onForget: () => void;
   } = $props();
 
-  let draft = $state({ ...config });
+  let draft = $state({ ...config, branch: config.branch || 'main' });
   let token = $state('');
   let passphrase = $state('');
   let passphrase_check = $state('');
@@ -48,9 +52,9 @@
 
 <form class="ke-settings" onsubmit={submit}>
   <h3>Vault repository</h3>
-  <label>Owner <input bind:value={draft.owner} placeholder="github user or org" /></label>
-  <label>Repository <input bind:value={draft.repo} /></label>
-  <label>Branch <input bind:value={draft.branch} /></label>
+  <label>Owner <input bind:value={draft.owner} placeholder="GitHub username (or org)" /></label>
+  <label>Repository <input bind:value={draft.repo} placeholder="repo name, as in github.com/owner/<repo>" /></label>
+  <label>Branch <input bind:value={draft.branch} placeholder="main" /></label>
   <label>
     Token
     <input type="password" bind:value={token} autocomplete="off" placeholder={has_token ? 'stored (leave empty to keep)' : ''} />
