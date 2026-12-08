@@ -1,20 +1,98 @@
 <!--
   Card form fields shared by the deck editor and the review "Edit card" form:
-  label, type (Q/A or table), question + answer, or table markdown + prefill %; optional hint.
+  label, type (Q/A or table), question + answer, or table grid + prefill %; optional hint.
+  table grid: prompt, header row and body cells as inputs, add / remove rows and columns; written back as markdown.
 
   prompt:
     I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
     Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
     I'd like to also optionally attach hints to cards. One hint per card. During practice, a button "show hint" if hint is present.
+    would a table filling interface be possible instead of pure text? a simple one.
 -->
 <script lang="ts">
-  import type { Draft } from '@know-edge/core';
+  import { emptyTable, parseTable, tableMarkdown, type Draft, type Table } from '@know-edge/core';
 
   let { draft = $bindable() }: { draft: Draft } = $props();
+
+  // table grid, kept in sync with draft.question
+  function gridOf(text: string): Table
+  {
+    return parseTable(text) ?? { ...emptyTable(), before: text.trim() };
+  }
+
+  let grid = $state<Table>(gridOf(draft.question));
+  // last text written from the grid; other changes of draft.question (new draft, type switch) re-parse the grid
+  let synced = draft.question;
+
+  $effect.pre(() =>
+  {
+    if (draft.question !== synced)
+    {
+      grid = gridOf(draft.question);
+      synced = draft.question;
+    }
+  });
+
+  function sync()
+  {
+    synced = tableMarkdown(grid);
+    draft.question = synced;
+  }
+
+  function setBefore(value: string)
+  {
+    grid.before = value;
+    sync();
+  }
+
+  function setHeader(c: number, value: string)
+  {
+    grid.header[c] = value;
+    sync();
+  }
+
+  function setCell(r: number, c: number, value: string)
+  {
+    grid.rows[r][c] = value;
+    sync();
+  }
+
+  function addRow()
+  {
+    grid.rows.push(grid.header.map(() => ''));
+    sync();
+  }
+
+  function removeRow(r: number)
+  {
+    grid.rows.splice(r, 1);
+    sync();
+  }
+
+  function addColumn()
+  {
+    grid.header.push('');
+    grid.align.push('');
+    for (const row of grid.rows) row.push('');
+    sync();
+  }
+
+  function removeColumn(c: number)
+  {
+    grid.header.splice(c, 1);
+    grid.align.splice(c, 1);
+    for (const row of grid.rows) row.splice(c, 1);
+    sync();
+  }
 
   function focus(node: HTMLElement)
   {
     node.focus();
+  }
+
+  function focusFirst(node: HTMLElement, on: boolean)
+  {
+    if (on) node.focus();
   }
 </script>
 
@@ -29,7 +107,36 @@
   {/if}
 </div>
 {#if draft.kind === 'table'}
-  <textarea class="ke-ed-table" placeholder={'Prompt (optional)\n| Key | Answer |\n|---|---|\n| a | b |'} rows="6" bind:value={draft.question} use:focus></textarea>
+  <textarea placeholder="Prompt (optional)" rows="1" value={grid.before} oninput={(e) => setBefore(e.currentTarget.value)}></textarea>
+  <div class="ke-ed-grid-wrap">
+    <table class="ke-ed-grid">
+      <thead>
+        <tr>
+          {#each grid.header as cell, c (c)}
+            <th><input type="text" placeholder="Header" value={cell} oninput={(e) => setHeader(c, e.currentTarget.value)} use:focusFirst={c === 0} /></th>
+          {/each}
+          <th><button title="Add column" onclick={addColumn}>+</button></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each grid.rows as row, r (r)}
+          <tr>
+            {#each row as cell, c (c)}
+              <td><input type="text" placeholder={c === 0 ? 'Key' : 'Answer'} value={cell} oninput={(e) => setCell(r, c, e.currentTarget.value)} /></td>
+            {/each}
+            <td><button title="Remove row" disabled={grid.rows.length <= 1} onclick={() => removeRow(r)}>×</button></td>
+          </tr>
+        {/each}
+        <tr>
+          {#each grid.header as _, c (c)}
+            <td><button title="Remove column" disabled={grid.header.length <= 1} onclick={() => removeColumn(c)}>×</button></td>
+          {/each}
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <button onclick={addRow}>Add row</button>
+  </div>
 {:else}
   <textarea placeholder="Question" rows="3" bind:value={draft.question} use:focus></textarea>
 {/if}

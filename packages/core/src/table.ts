@@ -5,6 +5,7 @@
  * prompt:
  *   I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
  *   Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
+ *   would a table filling interface be possible instead of pure text? a simple one.
  */
 
 export interface Table
@@ -95,4 +96,24 @@ export function pickPrefill(keys: string[], percent: number): string[]
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   return pool.slice(0, count);
+}
+
+// table with one row, width columns, all empty
+export function emptyTable(width = 2): Table
+{
+  const blank = () => Array.from({ length: width }, () => '');
+  return { before: '', header: blank(), align: blank(), rows: [blank()] };
+}
+
+// text of a table item; without the table when all its cells are empty
+export function tableMarkdown(table: Table): string
+{
+  const before = table.before.trim();
+  const cells = [...table.header, ...table.rows.flat()];
+  if (cells.every((c) => c.trim() === '')) return before;
+  const esc = (c: string) => c.trim().replace(/(?<!\\)\|/g, '\\|');
+  const row = (cells: string[]) => '| ' + cells.map(esc).join(' | ') + ' |';
+  const sep = (a: string) => (a === 'center' ? ':---:' : a === 'right' ? '---:' : a === 'left' ? ':---' : '---');
+  const lines = [row(table.header), '|' + table.align.map(sep).join('|') + '|', ...table.rows.map(row)];
+  return (before ? before + '\n' : '') + lines.join('\n');
 }
