@@ -34,7 +34,8 @@
 .ke-table td.ke-cell-answer { background: color-mix(in srgb, var(--color-green) 12%, transparent); }
 .ke-prefill { display: flex; align-items: center; gap: 0.3em; }
 .ke-prefill input { width: 6em; }
-.ke-show { display: block; margin: 1em auto 0; }
+.ke-show-row { display: flex; justify-content: center; gap: 0.5em; margin-top: 1em; }
+.ke-hint { border-style: dashed; color: var(--text-muted); }
 .ke-ratings { display: flex; gap: 0.5em; margin-top: 1em; }
 .ke-ratings button { flex: 1; }
 /* rating colors: again red, hard yellow, good green, easy gray */

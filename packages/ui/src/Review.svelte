@@ -4,6 +4,7 @@
   "Edit card" opens an inline form (label, Q, A) for the current item; the edited text is shown for the rest of the session.
   shift/cmd/ctrl+enter saves, escape cancels.
   table items: hidden cells are blank, click one to reveal it, "Show all" reveals the rest; ratings show once all are shown.
+  "Show hint" shows the item's hint, when it has one.
   a random share of the hidden cells starts filled (prefill %): slider value if moved this session, else the table's T: n%, else the default.
 
   prompt:
@@ -16,6 +17,7 @@
     (edit the current card during review: "Edit card" button, inline form, keeps the session) I'd like to be able to edit cards during reviewing. For example, by button "Edit card".
     I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
     Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
+    I'd like to also optionally attach hints to cards. One hint per card. During practice, a button "show hint" if hint is present.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -37,6 +39,7 @@
 
   let index = $state(0);
   let revealed = $state(false);
+  let hint_shown = $state(false);
   let show_tree = $state(false);
   const answered = new SvelteSet<string>();
   // texts saved during this session, by item id (the parsed steps are not reloaded)
@@ -112,6 +115,7 @@
     await onRate(step, rating);
     answered.add(step.item.id!);
     revealed = false;
+    hint_shown = false;
     editing = false;
     index += 1;
   }
@@ -154,6 +158,18 @@
   }
 
 </script>
+
+{#snippet hint()}
+  {#if hint_shown && shown?.hint}
+    <div class="ke-card ke-hint" use:markdown={{ text: shown.hint, source: step.deck_path }}></div>
+  {/if}
+{/snippet}
+
+{#snippet hint_button()}
+  {#if shown?.hint && !hint_shown}
+    <button onclick={() => (hint_shown = true)}>Show hint</button>
+  {/if}
+{/snippet}
 
 <div class="ke-review">
   {#if !step}
@@ -238,6 +254,7 @@
           </tbody>
         </table>
       </div>
+      {@render hint()}
       {#if all_shown}
         <div class="ke-ratings">
           {#each ratings as r (r.value)}
@@ -245,10 +262,14 @@
           {/each}
         </div>
       {:else}
-        <button class="mod-cta ke-show" onclick={fillAll}>Show all</button>
+        <div class="ke-show-row">
+          {@render hint_button()}
+          <button class="mod-cta" onclick={fillAll}>Show all</button>
+        </div>
       {/if}
     {:else}
       <div class="ke-card ke-question" use:markdown={{ text: shown!.question, source: step.deck_path }}></div>
+      {@render hint()}
 
       {#if revealed}
         <div class="ke-card ke-answer" use:markdown={{ text: shown!.answer, source: step.deck_path }}></div>
@@ -258,7 +279,10 @@
           {/each}
         </div>
       {:else}
-        <button class="mod-cta ke-show" onclick={() => (revealed = true)}>Show answer</button>
+        <div class="ke-show-row">
+          {@render hint_button()}
+          <button class="mod-cta" onclick={() => (revealed = true)}>Show answer</button>
+        </div>
       {/if}
     {/if}
     {/key}

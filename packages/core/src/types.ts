@@ -9,6 +9,7 @@
  *   2. separate file  3. markers  4. block id per item
  *   I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
  *   Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
+ *   I'd like to also optionally attach hints to cards. One hint per card. During practice, a button "show hint" if hint is present.
  */
 
 import { parseTable } from './table';
@@ -24,6 +25,8 @@ export interface Item
   kind: ItemKind;
   question: string;
   answer: string;
+  // optional, '' = none
+  hint: string;
   // table items: share of hidden cells shown filled (0-100), from `T: n%`; null = default
   prefill: number | null;
   // 0-based line index of the heading in the file

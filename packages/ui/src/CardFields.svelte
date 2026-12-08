@@ -1,10 +1,11 @@
 <!--
   Card form fields shared by the deck editor and the review "Edit card" form:
-  label, type (Q/A or table), question + answer, or table markdown + prefill %.
+  label, type (Q/A or table), question + answer, or table markdown + prefill %; optional hint.
 
   prompt:
     I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
     Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
+    I'd like to also optionally attach hints to cards. One hint per card. During practice, a button "show hint" if hint is present.
 -->
 <script lang="ts">
   import type { Draft } from '@know-edge/core';
@@ -31,5 +32,8 @@
   <textarea class="ke-ed-table" placeholder={'Prompt (optional)\n| Key | Answer |\n|---|---|\n| a | b |'} rows="6" bind:value={draft.question} use:focus></textarea>
 {:else}
   <textarea placeholder="Question" rows="3" bind:value={draft.question} use:focus></textarea>
+{/if}
+<textarea placeholder="Hint (optional)" rows="1" bind:value={draft.hint}></textarea>
+{#if draft.kind !== 'table'}
   <textarea placeholder="Answer" rows="4" bind:value={draft.answer}></textarea>
 {/if}

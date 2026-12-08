@@ -10,9 +10,12 @@
  *      inline q/a editor, two-way sync with the file)
  *   (change the level of an item: indent / outdent buttons; new card form continues as a sibling) I'd like to be able to change the level of an item. By default, new card is sibling, not child.
  *   (drag and drop of items in the deck editor, desktop only) Can the cards in editor mode be dragged to put them in a different place in list or change their parent attribution? ... ok, desktop only.
+ *   I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
+ *   Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
+ *   I'd like to also optionally attach hints to cards. One hint per card. During practice, a button "show hint" if hint is present.
  */
 import { walk } from './parser';
-import type { Deck, Item } from './types';
+import type { Deck, Item, ItemKind } from './types';
 
 export interface Draft
 {
@@ -21,18 +24,20 @@ export interface Draft
   // table items: the table markdown
   question: string;
   answer: string;
+  // '' = none
+  hint: string;
   // table items only: 0-100, null = default
   prefill: number | null;
 }
 
 export function emptyDraft(kind: ItemKind = 'qa'): Draft
 {
-  return { label: '', kind, question: '', answer: '', prefill: null };
+  return { label: '', kind, question: '', answer: '', hint: '', prefill: null };
 }
 
 export function draftOf(item: Item): Draft
 {
-  return { label: item.title, kind: item.kind, question: item.question, answer: item.answer, prefill: item.prefill };
+  return { label: item.title, kind: item.kind, question: item.question, answer: item.answer, hint: item.hint, prefill: item.prefill };
 }
 
 export interface Ref
@@ -86,13 +91,15 @@ export function itemLines(level: number, id: string, draft: Draft): string[]
 {
   const label = draft.label.trim();
   const heading = '#'.repeat(level) + (label ? ' ' + label : '') + ' ^' + id;
+  // hint goes after the question / table, before the answer
+  const hint = draft.hint.trim() ? markerLines('H: ', draft.hint) : [];
   if (draft.kind === 'table')
   {
     const p = draft.prefill;
     const marker = typeof p === 'number' && Number.isFinite(p) ? `T: ${Math.max(0, Math.min(100, Math.round(p)))}%` : 'T:';
-    return [heading, marker, ...draft.question.trim().split('\n')];
+    return [heading, marker, ...draft.question.trim().split('\n'), ...hint];
   }
-  return [heading, ...markerLines('Q: ', draft.question), ...markerLines('A: ', draft.answer)];
+  return [heading, ...markerLines('Q: ', draft.question), ...hint, ...markerLines('A: ', draft.answer)];
 }
 
 // replace lines [start, end) with block, keeping one blank line around it
