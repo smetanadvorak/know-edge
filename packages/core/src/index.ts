@@ -7,6 +7,7 @@
  */
 export * from './types';
 export * from './parser';
+export * from './table';
 export * from './ids';
 export * from './edit_ops';
 export * from './scheduler';

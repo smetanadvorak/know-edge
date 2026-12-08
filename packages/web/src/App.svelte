@@ -308,7 +308,7 @@
     <DeckList {decks} status={decks_status} onOpen={(path: string) => review([path])} />
   {:else if page === 'review'}
     {#key session_id}
-      <Review {render} {steps} onRate={rate} onEdit={editCard} />
+      <Review {render} {steps} onRate={rate} onEdit={editCard} table_prefill={config.table_prefill} />
     {/key}
   {:else if page === 'editor'}
     <div class="ke-web-deck-select">

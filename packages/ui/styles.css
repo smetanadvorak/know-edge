@@ -23,6 +23,17 @@
 .ke-answer { margin-top: 1.5em; background: color-mix(in srgb, var(--text-normal) 3%, transparent); }
 /* lists and code stay left-aligned inside a centered card */
 .ke-card ul, .ke-card ol, .ke-card pre { display: inline-block; text-align: left; }
+/* table items: answer cells hidden until clicked; cells revealed by the user tinted green */
+.ke-table-card { overflow-x: auto; }
+.ke-table { margin: 0 auto; border-collapse: collapse; }
+.ke-table th, .ke-table td { border: 1px solid var(--background-modifier-border); padding: 0.3em 0.7em; }
+.ke-table th > :first-child, .ke-table td > :first-child { margin-top: 0; }
+.ke-table th > :last-child, .ke-table td > :last-child { margin-bottom: 0; }
+.ke-table td.ke-cell-hidden { cursor: pointer; min-width: 3em; text-align: center; color: var(--text-faint); background: var(--background-modifier-hover); }
+.ke-table td.ke-cell-hidden:hover { background: var(--background-modifier-active-hover); }
+.ke-table td.ke-cell-answer { background: color-mix(in srgb, var(--color-green) 12%, transparent); }
+.ke-prefill { display: flex; align-items: center; gap: 0.3em; }
+.ke-prefill input { width: 6em; }
 .ke-show { display: block; margin: 1em auto 0; }
 .ke-ratings { display: flex; gap: 0.5em; margin-top: 1em; }
 .ke-ratings button { flex: 1; }
@@ -62,6 +73,10 @@
 .ke-ed-actions button { padding: 2px; height: auto; }
 .ke-ed-form { display: flex; flex-direction: column; gap: 0.4em; padding: 0.5em; margin: 0.3em 0; border: 1px solid var(--interactive-accent); border-radius: 6px; }
 .ke-ed-form textarea { resize: vertical; font-family: var(--font-text); }
+.ke-ed-form textarea.ke-ed-table { font-family: var(--font-monospace); }
+.ke-ed-type { display: flex; gap: 0.4em; }
+.ke-ed-type input[type="text"] { flex: 1; }
+.ke-ed-prefill { width: 6em; }
 .ke-ed-form-buttons { display: flex; gap: 0.5em; }
 .ke-ed-placement { display: flex; align-items: center; gap: 0.3em; }
 .ke-ed-placement-text { color: var(--text-muted); font-size: 0.9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

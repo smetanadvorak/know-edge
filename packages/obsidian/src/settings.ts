@@ -4,6 +4,8 @@
  *
  * prompt:
  *   5. ok, what gui can we get?  (settings: device name, fsrs parameters, folders)
+ *   I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
+ *   Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
  */
 import { PluginSettingTab, Setting, type App } from 'obsidian';
 import type KnowEdgePlugin from './main';
@@ -14,6 +16,8 @@ export interface KnowEdgeSettings
   log_folder: string;
   request_retention: number;
   maximum_interval: number;
+  // default share (%) of table answer cells shown filled in review
+  table_prefill: number;
 }
 
 export const DEFAULT_SETTINGS: KnowEdgeSettings = {
@@ -21,6 +25,7 @@ export const DEFAULT_SETTINGS: KnowEdgeSettings = {
   log_folder: 'know-edge-logs',
   request_retention: 0.9,
   maximum_interval: 36500,
+  table_prefill: 0,
 };
 
 export class KnowEdgeSettingTab extends PluginSettingTab
@@ -73,6 +78,15 @@ export class KnowEdgeSettingTab extends PluginSettingTab
       .addText((t) => t.setValue(String(settings.maximum_interval)).onChange(async (v) =>
       {
         settings.maximum_interval = Number(v);
+        await this.plugin.saveSettings();
+      }));
+
+    new Setting(containerEl)
+      .setName('Table prefill (%)')
+      .setDesc('Default share of table answer cells shown filled in review, 0–100. A table can set its own with "T: n%".')
+      .addText((t) => t.setValue(String(settings.table_prefill)).onChange(async (v) =>
+      {
+        settings.table_prefill = Math.max(0, Math.min(100, Number(v) || 0));
         await this.plugin.saveSettings();
       }));
   }

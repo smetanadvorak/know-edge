@@ -7,6 +7,8 @@
     1. yes (github pages + github api, no server)
     how is token handled and stored?
     yes (encrypt the token with a passphrase + "forget token" button)
+    I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
+    Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
 -->
 <script lang="ts">
   import type { WebConfig } from './config';
@@ -78,6 +80,13 @@
   <h3>FSRS</h3>
   <label>Requested retention <input type="number" step="0.01" min="0.7" max="0.99" bind:value={draft.request_retention} /></label>
   <label>Maximum interval (days) <input type="number" min="1" bind:value={draft.maximum_interval} /></label>
+
+  <h3>Review</h3>
+  <label>
+    Table prefill (%)
+    <input type="number" min="0" max="100" step="5" bind:value={draft.table_prefill} />
+    <small>Default share of table answer cells shown filled. A table can set its own with "T: n%".</small>
+  </label>
 
   {#if problem}<small class="ke-settings-problem">{problem}</small>{/if}
   <button class="mod-cta" type="submit" disabled={Boolean(problem)}>Save</button>

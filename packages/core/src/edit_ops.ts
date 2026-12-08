@@ -17,8 +17,22 @@ import type { Deck, Item } from './types';
 export interface Draft
 {
   label: string;
+  kind: ItemKind;
+  // table items: the table markdown
   question: string;
   answer: string;
+  // table items only: 0-100, null = default
+  prefill: number | null;
+}
+
+export function emptyDraft(kind: ItemKind = 'qa'): Draft
+{
+  return { label: '', kind, question: '', answer: '', prefill: null };
+}
+
+export function draftOf(item: Item): Draft
+{
+  return { label: item.title, kind: item.kind, question: item.question, answer: item.answer, prefill: item.prefill };
 }
 
 export interface Ref
@@ -72,6 +86,12 @@ export function itemLines(level: number, id: string, draft: Draft): string[]
 {
   const label = draft.label.trim();
   const heading = '#'.repeat(level) + (label ? ' ' + label : '') + ' ^' + id;
+  if (draft.kind === 'table')
+  {
+    const p = draft.prefill;
+    const marker = typeof p === 'number' && Number.isFinite(p) ? `T: ${Math.max(0, Math.min(100, Math.round(p)))}%` : 'T:';
+    return [heading, marker, ...draft.question.trim().split('\n')];
+  }
   return [heading, ...markerLines('Q: ', draft.question), ...markerLines('A: ', draft.answer)];
 }
 

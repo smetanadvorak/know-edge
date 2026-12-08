@@ -7,15 +7,25 @@
  *   markdown with chapter structure for the tree ... top level # to split between questions,
  *   so that one file is multiple questions.
  *   2. separate file  3. markers  4. block id per item
+ *   I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
+ *   Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
  */
+
+import { parseTable } from './table';
+
+// 'qa': Q:/A: item; 'table': T: item, question holds the table markdown, answer is empty
+export type ItemKind = 'qa' | 'table';
 
 export interface Item
 {
   id: string | null;
   level: number;
   title: string;
+  kind: ItemKind;
   question: string;
   answer: string;
+  // table items: share of hidden cells shown filled (0-100), from `T: n%`; null = default
+  prefill: number | null;
   // 0-based line index of the heading in the file
   line: number;
   // 0-based line index where the item's subtree ends (exclusive)
@@ -67,6 +77,12 @@ export function ancestors(item: Item): Item[]
 export function itemLabel(item: Item, max_len = 50): string
 {
   if (item.title) return item.title;
-  const first = item.question.split('\n')[0].trim();
+  let first = item.question.split('\n')[0].trim();
+  if (item.kind === 'table')
+  {
+    // prompt line, else the header cells
+    const table = parseTable(item.question);
+    if (table) first = table.before.split('\n')[0].trim() || table.header.join(' | ');
+  }
   return first.length > max_len ? first.slice(0, max_len) + '…' : first;
 }

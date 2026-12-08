@@ -37,6 +37,7 @@ export class ReviewView extends ItemView
         render: obsidianRender(this.app, this),
         steps,
         onRate: (step: SessionStep, rating: number) => this.plugin.engine.rate(step, rating),
+        table_prefill: this.plugin.settings.table_prefill,
         onEdit: (step: SessionStep, draft: Draft) => this.plugin.edited(this.plugin.engine.updateItem(step.deck_path, refOf(step.item), draft)),
       },
     });

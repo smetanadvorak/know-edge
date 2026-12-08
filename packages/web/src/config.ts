@@ -5,6 +5,8 @@
  *   if sync via github, can i host there too?
  *   1. yes (github pages + github api, no server)  3. let's batch
  *   how is token handled and stored?  yes (encrypt the token with a passphrase + "forget token" button)
+ *   I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
+ *   Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
  */
 import { newId } from '@know-edge/core';
 import type { EncryptedToken } from './token_crypto';
@@ -22,6 +24,8 @@ export interface WebConfig
   device: string;
   request_retention: number;
   maximum_interval: number;
+  // default share (%) of table answer cells shown filled in review
+  table_prefill: number;
 }
 
 const CONFIG_KEY = 'know-edge-config';
@@ -38,6 +42,7 @@ export function defaultConfig(): WebConfig
     device: 'web-' + newId(new Set()),
     request_retention: 0.9,
     maximum_interval: 36500,
+    table_prefill: 0,
   };
 }
 

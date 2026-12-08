@@ -6,6 +6,8 @@
  *   ## title ^id       -> follow-up; siblings on the same level are branches
  *   Q: ...             -> question, runs until the A: line (multiline)
  *   A: ...             -> answer, runs until the next heading (multiline)
+ *   T: [n%]            -> table item instead of Q:/A:, runs until the next heading;
+ *                         the body is a markdown table (text above it is a prompt), n% = prefill
  *   heading text is optional, the ^id is the item identity.
  *   headings and Q:/A: markers inside code fences are ignored; frontmatter is skipped.
  *
@@ -15,12 +17,15 @@
  *   3. markers
  *   will this allow to have multiline answers/questions?
  *   deck is one file.
+ *   I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
+ *   Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
  */
 import type { Deck, Item } from './types';
 
 const heading_re = /^(#{1,6})(?:\s+(.*?))?\s*$/;
 const id_re = /(?:^|\s)\^([A-Za-z0-9-]+)$/;
 const fence_re = /^\s*(```|~~~)/;
+const prefill_re = /^\s*(\d{1,3})\s*%\s*$/;
 
 export function parseDeck(path: string, text: string): Deck
 {
@@ -29,7 +34,7 @@ export function parseDeck(path: string, text: string): Deck
   const stack: Item[] = [];
   const flat: Item[] = [];
   let current: Item | null = null;
-  let mode: 'none' | 'q' | 'a' = 'none';
+  let mode: 'none' | 'q' | 'a' | 't' = 'none';
   let q_lines: string[] = [];
   let a_lines: string[] = [];
   let in_fence = false;
@@ -68,7 +73,7 @@ export function parseDeck(path: string, text: string): Deck
         id = id_match[1];
         title = title.slice(0, id_match.index).trim();
       }
-      const item: Item = { id, level, title, question: '', answer: '', line: i, end: lines.length, parent: null, children: [] };
+      const item: Item = { id, level, title, kind: 'qa', question: '', answer: '', prefill: null, line: i, end: lines.length, parent: null, children: [] };
       flat.push(item);
 
       while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
@@ -104,7 +109,17 @@ export function parseDeck(path: string, text: string): Deck
       a_lines.push(line.slice(2).trimStart());
       continue;
     }
-    if (mode === 'q') q_lines.push(line);
+    if (!in_fence && line.startsWith('T:'))
+    {
+      mode = 't';
+      current.kind = 'table';
+      const rest = line.slice(2);
+      const prefill = prefill_re.exec(rest);
+      if (prefill) current.prefill = Math.min(100, Number(prefill[1]));
+      else if (rest.trim()) q_lines.push(rest.trimStart());
+      continue;
+    }
+    if (mode === 'q' || mode === 't') q_lines.push(line);
     else if (mode === 'a') a_lines.push(line);
   }
   flush();

@@ -18,10 +18,13 @@
     (cmd+arrows on mac, ctrl+arrows elsewhere) It seems that on mac it needs to be cmd+arrow, not ctrl+arrow
     (drag and drop of items in the deck editor, desktop only) Can the cards in editor mode be dragged to put them in a different place in list or change their parent attribution? ... ok, desktop only.
     (shift+arrows instead) actually, ctrl arrow was bad idea from my part, because I use them a lot for putting cursor at the end of words. Maybe shift plus arrow on both platforms would be better
+    I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
+    Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
 -->
 <script lang="ts">
   import type { Readable } from 'svelte/store';
-  import { canMoveTo, findItem, itemLabel, refMatches, refOf, type Deck, type DropWhere, type Draft, type EditorActions, type Item, type Ref } from '@know-edge/core';
+  import CardFields from './CardFields.svelte';
+  import { canMoveTo, draftOf, emptyDraft, findItem, itemLabel, refMatches, refOf, type Deck, type DropWhere, type Draft, type EditorActions, type Item, type Ref } from '@know-edge/core';
 
   type Editing =
     | { mode: 'edit'; ref: Ref }
@@ -59,15 +62,10 @@
     }
   });
 
-  function emptyDraft(): Draft
-  {
-    return { label: '', question: '', answer: '' };
-  }
-
   function startEdit(item: Item)
   {
     editing = { mode: 'edit', ref: refOf(item) };
-    draft = { label: item.title, question: item.question, answer: item.answer };
+    draft = draftOf(item);
   }
 
   function startChild(parent: Item | null)
@@ -142,7 +140,7 @@
     if (!new_id) return;
     // continue with a sibling of the new card
     editing = { mode: 'sibling', ref: { id: new_id, line: -1 } };
-    draft = emptyDraft();
+    draft = emptyDraft(values.kind);
   }
 
   function onFormKey(e: KeyboardEvent)
@@ -177,11 +175,6 @@
   function hasSiblingForm(item: Item): boolean
   {
     return editing?.mode === 'sibling' && refMatches(editing.ref, item);
-  }
-
-  function focus(node: HTMLElement)
-  {
-    node.focus();
   }
 
   // drag and drop
@@ -255,9 +248,7 @@
         <span class="ke-ed-placement-text">{placementText(editing)}</span>
       </div>
     {/if}
-    <input type="text" placeholder="Label (optional)" bind:value={draft.label} />
-    <textarea placeholder="Question" rows="3" bind:value={draft.question} use:focus></textarea>
-    <textarea placeholder="Answer" rows="4" bind:value={draft.answer}></textarea>
+    <CardFields bind:draft />
     <div class="ke-ed-form-buttons">
       <button class="mod-cta" disabled={!draft.question.trim()} onclick={save}>Save</button>
       <button onclick={cancel}>Cancel</button>
