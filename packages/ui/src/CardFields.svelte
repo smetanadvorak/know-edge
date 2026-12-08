@@ -2,13 +2,20 @@
   Card form fields shared by the deck editor and the review "Edit card" form:
   label, type (Q/A or table), question + answer, or table grid + prefill %; optional hint.
   table grid: prompt, header row and body cells as inputs, add / remove rows and columns; written back as markdown.
+  Grid / Text switch: text = one textarea with the prompt + markdown table; the choice is kept while the app is open.
 
   prompt:
     I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
     Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
     I'd like to also optionally attach hints to cards. One hint per card. During practice, a button "show hint" if hint is present.
     would a table filling interface be possible instead of pure text? a simple one.
+    Also would be a nice feature to optionally pas switch between the table interface you've added on my request and pure text table interface you did originally
 -->
+<script lang="ts" module>
+  // table editing mode, shared by all forms while the app is open
+  let table_mode = $state<'grid' | 'text'>('grid');
+</script>
+
 <script lang="ts">
   import { emptyTable, parseTable, tableMarkdown, type Draft, type Table } from '@know-edge/core';
 
@@ -103,10 +110,16 @@
     <option value="table">Table</option>
   </select>
   {#if draft.kind === 'table'}
+    <select bind:value={table_mode} aria-label="Table editing mode">
+      <option value="grid">Grid</option>
+      <option value="text">Text</option>
+    </select>
     <input class="ke-ed-prefill" type="number" min="0" max="100" step="5" placeholder="Prefill %" title="Share of answer cells shown filled; empty = default" bind:value={draft.prefill} />
   {/if}
 </div>
-{#if draft.kind === 'table'}
+{#if draft.kind === 'table' && table_mode === 'text'}
+  <textarea class="ke-ed-table" placeholder={'Prompt (optional)\n| Key | Answer |\n|---|---|\n| a | b |'} rows="6" bind:value={draft.question} use:focus></textarea>
+{:else if draft.kind === 'table'}
   <textarea placeholder="Prompt (optional)" rows="1" value={grid.before} oninput={(e) => setBefore(e.currentTarget.value)}></textarea>
   <div class="ke-ed-grid-wrap">
     <table class="ke-ed-grid">
