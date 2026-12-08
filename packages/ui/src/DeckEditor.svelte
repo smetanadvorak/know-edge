@@ -2,6 +2,7 @@
   Deck editor panel: tree of the open deck file with add child / add sibling / move / indent / outdent / edit / delete.
   clicking a node opens the inline editor. the node under the editor cursor is highlighted.
   after saving a new card the form stays open as a sibling of that card.
+  the new card form is an overlay centered on the screen, with the landing place as breadcrumbs (parents, then the previous sibling).
   rows can be dragged (desktop): drop on the top / bottom part of a row = before / after it, middle = as its last child.
   new card form: arrows (or shift+left / shift+right) move where the card lands, closer to the root or deeper.
   shift/cmd/ctrl+enter saves, escape cancels.
@@ -20,6 +21,7 @@
     (drag and drop of items in the deck editor, desktop only) Can the cards in editor mode be dragged to put them in a different place in list or change their parent attribution? ... ok, desktop only.
     (shift+arrows instead) actually, ctrl arrow was bad idea from my part, because I use them a lot for putting cursor at the end of words. Maybe shift plus arrow on both platforms would be better
     I'd like a way to preview how the card would look in practice, from the editor
+    In editor, i'd like to have the new card widget in the center of the sreen (vertical center). In can be an overlay instead of in-written to the tree. It would be helpful for the overlay to show the breadcrumbs of the subtree it's being put it (just the chain of parents and previous sibling if any).
     I'd like to add new type of knowledge: a table, where the hidden answers are in cells. Rating is table-wide.
     Optionally, allow presenting the table with x% of cells filled, at random, when practicing.
 -->
@@ -27,7 +29,7 @@
   import type { Readable } from 'svelte/store';
   import CardFields from './CardFields.svelte';
   import CardView from './CardView.svelte';
-  import { canMoveTo, draftOf, emptyDraft, findItem, itemLabel, refMatches, refOf, type Deck, type DropWhere, type Draft, type EditorActions, type Item, type Ref } from '@know-edge/core';
+  import { ancestors, canMoveTo, draftOf, emptyDraft, findItem, itemLabel, refMatches, refOf, type Deck, type DropWhere, type Draft, type EditorActions, type Item, type Ref } from '@know-edge/core';
 
   type Editing =
     | { mode: 'edit'; ref: Ref }
@@ -123,14 +125,28 @@
     if (next) editing = next;
   }
 
-  function placementText(e: Editing): string
+  // where the new card lands: its parents (root first), the sibling it comes after (null = first), its level
+  function placement(e: Editing): { parents: Item[]; prev: Item | null; level: number }
   {
-    if (!$deck || e.mode === 'edit') return '';
-    if (e.mode === 'child' && e.parent === null) return 'New multicard';
-    const ref = e.mode === 'child' ? e.parent! : e.ref;
-    const item = findItem($deck, ref);
-    const label = item ? itemLabel(item) || '(empty)' : '?';
-    return (e.mode === 'child' ? 'Child of: ' : 'Sibling of: ') + label;
+    if (!$deck || e.mode === 'edit') return { parents: [], prev: null, level: 1 };
+    if (e.mode === 'child' && e.parent === null)
+    {
+      return { parents: [], prev: $deck.roots[$deck.roots.length - 1] ?? null, level: 1 };
+    }
+    if (e.mode === 'child')
+    {
+      const parent = findItem($deck, e.parent!);
+      if (!parent) return { parents: [], prev: null, level: 1 };
+      return { parents: [...ancestors(parent), parent], prev: parent.children[parent.children.length - 1] ?? null, level: parent.level + 1 };
+    }
+    const item = findItem($deck, e.ref);
+    if (!item) return { parents: [], prev: null, level: 1 };
+    return { parents: ancestors(item), prev: item, level: item.level };
+  }
+
+  function label(item: Item): string
+  {
+    return itemLabel(item) || '(empty)';
   }
 
   async function save()
@@ -173,16 +189,6 @@
   function isEdited(item: Item): boolean
   {
     return editing?.mode === 'edit' && refMatches(editing.ref, item);
-  }
-
-  function hasChildForm(item: Item): boolean
-  {
-    return editing?.mode === 'child' && editing.parent !== null && refMatches(editing.parent, item);
-  }
-
-  function hasSiblingForm(item: Item): boolean
-  {
-    return editing?.mode === 'sibling' && refMatches(editing.ref, item);
   }
 
   // drag and drop
@@ -250,10 +256,25 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="ke-ed-form" onkeydown={onFormKey}>
     {#if editing && editing.mode !== 'edit'}
+      {@const place = placement(editing)}
       <div class="ke-ed-placement">
         <button class="clickable-icon" aria-label="Closer to root (Shift+Left)" disabled={!placementStep(editing, -1)} use:icon={'arrow-left'} onclick={() => movePlacement(-1)}></button>
         <button class="clickable-icon" aria-label="Deeper (Shift+Right)" disabled={!placementStep(editing, 1)} use:icon={'arrow-right'} onclick={() => movePlacement(1)}></button>
-        <span class="ke-ed-placement-text">{placementText(editing)}</span>
+        <span class="ke-level">L{place.level}</span>
+        <span class="ke-ed-placement-text">
+          {#if place.parents.length === 0}
+            <span class="ke-crumb">New multicard</span>
+          {/if}
+          {#each place.parents as node, i (node.line)}
+            {#if i > 0}<span class="ke-sep">›</span>{/if}
+            <span class="ke-crumb">{label(node)}</span>
+          {/each}
+          {#if place.prev}
+            <span class="ke-ed-after">after: {label(place.prev)}</span>
+          {:else if place.parents.length}
+            <span class="ke-ed-after">first child</span>
+          {/if}
+        </span>
       </div>
     {/if}
     <CardFields bind:draft />
@@ -301,20 +322,14 @@
         </span>
       </div>
     {/if}
-    {#if item.children.length || hasChildForm(item)}
+    {#if item.children.length}
       <ul>
         {#each item.children as child (child.id ?? 'l' + child.line)}
           {@render node_view(child)}
         {/each}
-        {#if hasChildForm(item)}
-          <li>{@render form()}</li>
-        {/if}
       </ul>
     {/if}
   </li>
-  {#if hasSiblingForm(item)}
-    <li>{@render form()}</li>
-  {/if}
 {/snippet}
 
 <div class="ke-editor">
@@ -329,9 +344,11 @@
       {#each $deck.roots as root (root.id ?? 'l' + root.line)}
         {@render node_view(root)}
       {/each}
-      {#if editing?.mode === 'child' && editing.parent === null}
-        <li>{@render form()}</li>
-      {/if}
     </ul>
+    {#if editing && editing.mode !== 'edit'}
+      <div class="ke-ed-overlay">
+        {@render form()}
+      </div>
+    {/if}
   {/if}
 </div>
